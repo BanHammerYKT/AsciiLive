@@ -45,6 +45,7 @@ and you can extend everything yourself.
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Lock screen](#lock-screen)
 - [Screen saver](#screen-saver)
+- [Wallpaper Engine export](#wallpaper-engine-export)
 - [Community wallpapers](#community-wallpapers)
 - [Mouse interaction](#mouse-interaction)
 - [Live wallpapers](#live-wallpapers)
@@ -91,6 +92,7 @@ Everything here describes the Windows app. What the Android app can do is in [do
 - **Community gallery in the app** – download wallpapers made by others, with a clear warning before you do
 - **Save clips** – any wallpaper as an MP4 or GIF with one click, landscape, portrait or square
 - **Screen saver** – every wallpaper also works as a Windows screen saver
+- **Wallpaper Engine export** – turn any wallpaper into a Wallpaper Engine project that also runs on Linux via linux-wallpaperengine – see [Wallpaper Engine export](#wallpaper-engine-export)
 - **One image across all monitors** – the dragon flies from one screen to the next
 - **Color themes** – recolor every wallpaper with one click: amber, matrix green, your Windows accent color or any color you like
 - **Day and night** – one wallpaper by day, another by night, at fixed times or at sunrise and sunset
@@ -206,6 +208,23 @@ Work anywhere in Windows, even when the gallery is closed:
 ## Screen saver
 
 **Settings → Screen saver** registers AsciiLive as your Windows screen saver (for your user only, no admin rights). Pick a wallpaper, the current one or a different one each time, and when it starts. Any key, click or mouse movement ends it. Uninstalling AsciiLive removes the entry again.
+
+## Wallpaper Engine export
+
+The wallpapers are plain web pages, so they also run in [Wallpaper Engine](https://www.wallpaperengine.io/) on Windows and in [linux-wallpaperengine](https://github.com/Almamu/linux-wallpaperengine) on Linux. `tools/we_export.py` copies one or all wallpapers into a Wallpaper Engine project and writes a `project.json` for it:
+
+```bash
+python tools/we_export.py teich           # one wallpaper → dist/we/teich/
+python tools/we_export.py --all           # all built-in wallpapers
+python tools/we_export.py teich -o build  # any output directory
+linux-wallpaperengine dist/we/teich/      # run on Linux
+```
+
+- The settings from `wallpaper.json` (colors, sliders, checkboxes, drop-downs, text fields) become Wallpaper Engine properties. The adapter `wallpapers/_shared/we-adapter.js` is injected into the exported copy only and maps the properties onto the engine live; the original folders and the gallery stay untouched.
+- Wallpapers that react to sound get `supportsaudioprocessing` and receive the audio bands from Wallpaper Engine (about 30 times per second).
+- In Wallpaper Engine, open the exported folder with *File → Open Wallpaper* (or copy it into your workshop folder); the properties show up in the wallpaper's own settings.
+- Under linux-wallpaperengine the wallpapers run with their default settings: the JS API for properties, audio and pause does not exist there, so the adapter stays inactive.
+- Settings without a Wallpaper Engine equivalent (e.g. the tile layout) are skipped by the converter, which prints a note.
 
 ## Community wallpapers
 
